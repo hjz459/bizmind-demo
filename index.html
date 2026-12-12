@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BizMind 商智引擎 · 让每一个商业决定都有据可依</title>
+<meta name="description" content="BizMind 商智引擎 —— 面向中小企业的 AI 商务决策平台。交互式产品演示：商机雷达、客户画像、动态风控、AI 商务助手、企业知识图谱。">
+<meta name="theme-color" content="#070b14">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1120'/%3E%3Cpath d='M16 44V20h10a7 7 0 010 14h-4l10 10M36 20h6a7 7 0 010 14h-6z' fill='none' stroke='%2322d3ee' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#070b14; --bg2:#0a1020; --panel:rgba(16,24,42,.72); --panel2:rgba(20,30,52,.55);
+  --line:rgba(120,155,215,.16); --line2:rgba(120,155,215,.28);
+  --txt:#e9eefc; --muted:#94a3c4; --dim:#6b7a99;
+  --cyan:#22d3ee; --violet:#8b5cf6; --gold:#f5b544; --green:#34d399; --red:#f87171; --pink:#f472b6;
+  --r:16px; --shadow:0 24px 60px -24px rgba(0,0,0,.85);
+  --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--txt); font-family:var(--font);
+  line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+body::before{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(34,211,238,.16), transparent 62%),
+    radial-gradient(820px 520px at 88% 4%, rgba(139,92,246,.18), transparent 60%),
+    radial-gradient(700px 700px at 50% 108%, rgba(245,181,68,.07), transparent 60%),
+    linear-gradient(180deg,#070b14 0%,#080d19 40%,#070b14 100%);
+}
+body::after{
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; opacity:.5;
+  background-image:linear-gradient(rgba(120,155,215,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(120,155,215,.055) 1px,transparent 1px);
+  background-size:64px 64px; mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 78%);
+}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,calc(100% - 40px)); margin:0 auto}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:60; backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  background:rgba(7,11,20,.72); border-bottom:1px solid var(--line);
+}
+.topbar .wrap{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;
+  background:linear-gradient(140deg,rgba(34,211,238,.22),rgba(139,92,246,.28));
+  border:1px solid rgba(34,211,238,.4); box-shadow:0 0 22px -6px rgba(34,211,238,.7);}
+.mark svg{width:17px;height:17px}
+.brand small{display:block;font-size:10px;font-weight:500;color:var(--dim);letter-spacing:1.4px;line-height:1}
+nav.main{display:flex;gap:2px;margin-left:8px;flex:1;overflow:auto;scrollbar-width:none}
+nav.main::-webkit-scrollbar{display:none}
+nav.main a{font-size:13.5px;color:var(--muted);padding:7px 11px;border-radius:9px;white-space:nowrap;transition:.18s}
+nav.main a:hover{color:var(--txt);background:rgba(120,155,215,.1)}
+.live{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;white-space:nowrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:11px;padding:10px 18px;font-size:14px;font-weight:600;
+  border:1px solid transparent;cursor:pointer;transition:.2s;font-family:inherit;white-space:nowrap}
+.btn.primary{background:linear-gradient(135deg,#22d3ee,#6366f1);color:#04121c;box-shadow:0 12px 30px -14px rgba(34,211,238,.9)}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 16px 36px -14px rgba(34,211,238,1)}
+.btn.ghost{border-color:var(--line2);color:var(--txt);background:rgba(255,255,255,.03)}
+.btn.ghost:hover{background:rgba(120,155,215,.12);border-color:rgba(34,211,238,.5)}
+.btn.sm{padding:7px 13px;font-size:12.5px;border-radius:9px}
+
+/* ---------- hero ---------- */
+.hero{padding:76px 0 20px;position:relative}
+.tagline{display:inline-flex;align-items:center;gap:9px;font-size:12.5px;color:#a9c6ff;
+  border:1px solid rgba(99,102,241,.4);background:rgba(99,102,241,.1);padding:6px 14px;border-radius:999px;letter-spacing:.3px}
+.tagline b{color:var(--cyan);font-weight:700}
+h1{font-size:clamp(34px,5.4vw,62px);line-height:1.1;margin:22px 0 0;letter-spacing:-.02em;font-weight:800}
+.grad{background:linear-gradient(100deg,#22d3ee 0%,#818cf8 45%,#f5b544 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{font-size:clamp(15px,1.5vw,17.5px);color:#b7c4de;max-width:720px;margin:18px 0 0}
+.lede strong{color:#fff;font-weight:600}
+.hero-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:52px}
+.stat{background:linear-gradient(180deg,rgba(20,30,52,.78),rgba(12,19,34,.5));border:1px solid var(--line);
+  border-radius:14px;padding:18px 18px 16px;position:relative;overflow:hidden}
+.stat::after{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.7),transparent)}
+.stat .k{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.stat .k span{font-size:13px;font-weight:600;color:var(--muted);margin-left:3px}
+.stat .l{font-size:12.5px;color:var(--dim);margin-top:4px}
+
+/* ---------- sections ---------- */
+section{padding:64px 0}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:26px;flex-wrap:wrap}
+.kicker{font-size:11.5px;letter-spacing:2.4px;color:var(--cyan);font-weight:700;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.kicker::before{content:"";width:18px;height:1px;background:var(--cyan);opacity:.8}
+h2{font-size:clamp(23px,2.8vw,32px);margin:0;letter-spacing:-.01em;line-height:1.25}
+.sub{color:var(--muted);font-size:14px;max-width:560px;margin:8px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+
+/* ---------- product app ---------- */
+.app{padding-top:8px}
+.tabs{display:flex;gap:6px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:14px;background:rgba(12,19,34,.6);scrollbar-width:none;margin-bottom:18px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:13.5px;font-weight:600;
+  padding:9px 15px;border-radius:10px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;transition:.18s}
+.tab svg{width:15px;height:15px;opacity:.85}
+.tab:hover{color:var(--txt);background:rgba(120,155,215,.08)}
+.tab[aria-selected="true"]{background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(99,102,241,.2));
+  color:#eaf6ff;border:1px solid rgba(34,211,238,.35);box-shadow:0 8px 24px -16px rgba(34,211,238,.9)}
+.pane{display:none;animation:fade .35s ease}
+.pane.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* lead radar */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:flex;gap:4px;padding:4px;background:rgba(12,19,34,.7);border:1px solid var(--line);border-radius:11px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{border:0;background:transparent;color:var(--muted);font-family:inherit;font-size:12.5px;padding:6px 11px;border-radius:8px;cursor:pointer;transition:.15s}
+.seg button.on{background:rgba(34,211,238,.16);color:#d8f7ff;box-shadow:inset 0 0 0 1px rgba(34,211,238,.3)}
+.search{margin-left:auto;display:flex;align-items:center;gap:8px;background:rgba(12,19,34,.7);border:1px solid var(--line);
+  border-radius:11px;padding:7px 12px;min-width:220px}
+.search input{background:transparent;border:0;outline:0;color:var(--txt);font-family:inherit;font-size:13px;width:100%}
+.search input::placeholder{color:var(--dim)}
+.grid-lead{display:grid;grid-template-columns:1.35fr .95fr;gap:16px;align-items:start}
+.lead-list{max-height:520px;overflow:auto;border-radius:12px;border:1px solid var(--line);background:rgba(10,16,32,.55)}
+.lead{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:13px 15px;border-bottom:1px solid rgba(120,155,215,.09);cursor:pointer;transition:.16s}
+.lead:last-child{border-bottom:0}
+.lead:hover{background:rgba(34,211,238,.06)}
+.lead.sel{background:linear-gradient(90deg,rgba(34,211,238,.13),rgba(99,102,241,.07));box-shadow:inset 3px 0 0 var(--cyan)}
+.ring{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:800;position:relative;background:rgba(255,255,255,.03)}
+.ring i{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(120,155,215,.14) 0);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.lead .n{font-size:13.5px;font-weight:600;line-height:1.35}
+.lead .m{font-size:11.5px;color:var(--dim);margin-top:3px;display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:10.5px;padding:1.5px 7px;border-radius:6px;background:rgba(34,211,238,.12);color:#9be9f7;border:1px solid rgba(34,211,238,.22)}
+.chip.g{background:rgba(52,211,153,.12);color:#8ff0c4;border-color:rgba(52,211,153,.25)}
+.chip.o{background:rgba(245,181,68,.12);color:#ffd591;border-color:rgba(245,181,68,.25)}
+.chip.r{background:rgba(248,113,113,.13);color:#ffb4b4;border-color:rgba(248,113,113,.26)}
+.chip.v{background:rgba(139,92,246,.14);color:#c9b6ff;border-color:rgba(139,92,246,.28)}
+.detail{padding:18px}
+.detail h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.detail .url{font-size:11.5px;color:var(--dim);margin-top:4px}
+.block{margin-top:16px;padding-top:14px;border-top:1px dashed rgba(120,155,215,.2)}
+.block .lab{font-size:11px;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase;margin-bottom:7px}
+.block p{margin:0;font-size:13px;color:#c4d0e6}
+.quote{border-left:3px solid var(--cyan);padding:10px 12px;background:rgba(34,211,238,.06);border-radius:0 10px 10px 0;font-size:12.8px;color:#cfe6f5}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kv div{background:rgba(255,255,255,.03);border:1px solid rgba(120,155,215,.12);border-radius:10px;padding:9px 11px}
+.kv b{display:block;font-size:15px}
+.kv span{font-size:11px;color:var(--dim)}
+
+/* profile */
+.grid-prof{display:grid;grid-template-columns:.9fr 1.1fr;gap:16px;align-items:start}
+.dim{margin-bottom:13px}
+.dim .row{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:5px;color:#c7d3e8}
+.bar{height:7px;border-radius:99px;background:rgba(120,155,215,.14);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#6366f1);width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.riskline{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:520px;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.avatar{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#22d3ee,#8b5cf6);display:grid;place-items:center;font-size:13px;font-weight:800;color:#061019}
+.chat-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;font-size:13.4px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.msg.ai{align-self:flex-start;background:rgba(255,255,255,.035);border:1px solid rgba(120,155,215,.16);border-radius:4px 14px 14px 14px;padding:12px 14px;color:#d3def0}
+.msg.me{align-self:flex-end;background:linear-gradient(135deg,rgba(34,211,238,.18),rgba(99,102,241,.2));border:1px solid rgba(34,211,238,.32);border-radius:14px 4px 14px 14px;padding:10px 14px;color:#e9f6ff}
+.cites{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.cite{font-size:10.8px;color:#9fb3d1;border:1px solid rgba(120,155,215,.22);border-radius:6px;padding:2px 7px;background:rgba(10,16,32,.6);display:inline-flex;gap:5px;align-items:center}
+.cite::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--green)}
+.chat-foot{border-top:1px solid var(--line);padding:11px 12px;display:flex;gap:8px;align-items:center}
+.chat-foot input{flex:1;background:rgba(10,16,32,.7);border:1px solid var(--line);border-radius:10px;padding:9px 12px;color:var(--txt);font-family:inherit;font-size:13px;outline:0}
+.chat-foot input:focus{border-color:rgba(34,211,238,.5)}
+.prompts{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 12px}
+.prompts button{font-family:inherit;font-size:11.8px;color:#b6c8e4;background:rgba(120,155,215,.08);border:1px solid rgba(120,155,215,.18);border-radius:99px;padding:5px 11px;cursor:pointer;transition:.15s}
+.prompts button:hover{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.4);color:#e2f7ff}
+.typing{display:inline-flex;gap:4px;align-items:center}
+.typing i{width:5px;height:5px;border-radius:50%;background:var(--cyan);animation:blink 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+/* risk */
+.risk-list{display:grid;gap:10px}
+.risk{display:grid;grid-template-columns:auto 1fr auto;gap:13px;align-items:center;padding:13px 15px;border-radius:12px;
+  background:rgba(12,19,34,.6);border:1px solid var(--line);border-left:3px solid var(--dim);transition:.18s}
+.risk:hover{background:rgba(20,30,52,.75);transform:translateX(2px)}
+.risk.high{border-left-color:var(--red)}.risk.mid{border-left-color:var(--gold)}.risk.low{border-left-color:var(--green)}
+.risk .t{font-size:13.4px;font-weight:600}
+.risk .s{font-size:11.8px;color:var(--dim);margin-top:3px}
+.badge{font-size:10.5px;padding:2px 8px;border-radius:6px;font-weight:700}
+.badge.high{background:rgba(248,113,113,.15);color:#ffb4b4}
+.badge.mid{background:rgba(245,181,68,.15);color:#ffd591}
+.badge.low{background:rgba(52,211,153,.14);color:#8ff0c4}
+.gates{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.gate{padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(12,19,34,.55);position:relative;overflow:hidden}
+.gate .g{font-size:11px;color:var(--dim);letter-spacing:1.2px}
+.gate b{display:block;font-size:14px;margin-top:5px}
+.gate.on{border-color:rgba(52,211,153,.42);box-shadow:inset 0 0 30px -14px rgba(52,211,153,.6)}
+.gate.on::after{content:"已拦截";position:absolute;top:10px;right:10px;font-size:10px;color:#8ff0c4;background:rgba(52,211,153,.14);padding:1px 6px;border-radius:5px}
+.switch{display:flex;align-items:center;gap:10px;font-size:12.8px;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{display:none}
+.sw{width:40px;height:22px;border-radius:99px;background:rgba(120,155,215,.2);position:relative;transition:.22s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#9fb0cc;transition:.22s}
+.switch input:checked + .sw{background:rgba(52,211,153,.5)}
+.switch input:checked + .sw::after{transform:translateX(18px);background:#eafff6}
+
+/* graph */
+.graph-wrap{display:grid;grid-template-columns:1.4fr .7fr;gap:16px;align-items:stretch}
+.graph-box{position:relative;border-radius:12px;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(34,211,238,.09),transparent 62%),rgba(8,13,26,.8);border:1px solid var(--line);min-height:380px}
+.graph-box svg{display:block;width:100%;height:100%}
+.node{cursor:pointer}
+.node circle{transition:.18s}
+.node:hover circle{r:15}
+.node text{fill:#c9d6ea;font-size:10.5px;pointer-events:none;font-family:var(--font)}
+.edge{stroke:rgba(120,155,215,.3);stroke-width:1.1;fill:none}
+.edge.hi{stroke:rgba(34,211,238,.85);stroke-width:1.8}
+.insp{padding:16px}
+.insp .tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.hops{display:grid;gap:8px;margin-top:12px}
+.hop{font-size:12.4px;color:#c2d0e6;border-left:2px solid rgba(34,211,238,.5);padding-left:10px;line-height:1.55}
+.hop b{color:#8be9fb;font-weight:600}
+
+/* business model */
+.bm{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.bmc{padding:16px;border-radius:13px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(20,30,52,.7),rgba(11,17,32,.5));position:relative;overflow:hidden}
+.bmc .pct{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.bmc .nm{font-size:12.8px;color:#cfdaf0;margin-top:2px;font-weight:600}
+.bmc .ds{font-size:11.5px;color:var(--dim);margin-top:6px;line-height:1.55}
+.bmc .strip{position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--cyan),var(--violet))}
+.ue{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:14px}
+.ue div{padding:12px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.025);text-align:center}
+.ue b{display:block;font-size:17px;letter-spacing:-.01em}
+.ue span{font-size:10.8px;color:var(--dim)}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.pr{padding:16px;border-radius:13px;border:1px solid var(--line);background:rgba(12,19,34,.55);text-align:center}
+.pr.hot{border-color:rgba(34,211,238,.4);background:linear-gradient(180deg,rgba(34,211,238,.09),rgba(12,19,34,.55))}
+.pr .pn{font-size:12.5px;color:var(--muted)}
+.pr .pp{font-size:22px;font-weight:800;margin:6px 0 2px}
+.pr .pp small{font-size:11px;font-weight:500;color:var(--dim)}
+.pr .pd{font-size:11.5px;color:var(--dim)}
+
+/* finance */
+.fin{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start}
+.chart{padding:18px 18px 8px}
+.chart .legend{display:flex;gap:14px;font-size:11.5px;color:var(--muted);margin-bottom:16px;flex-wrap:wrap}
+.chart .legend i{width:9px;height:9px;border-radius:3px;display:inline-block;margin-right:5px}
+.bars{display:flex;justify-content:space-around;align-items:flex-end;height:244px;gap:20px;padding-top:6px}
+.bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%}
+.stack{display:flex;flex-direction:column-reverse;border-radius:6px 6px 2px 2px;overflow:hidden;height:0;transition:height 1.1s cubic-bezier(.2,.8,.2,1)}
+.stack div{width:100%}
+.bcol .yr{text-align:center;font-size:12px;color:var(--muted);margin-top:9px}
+.bcol .val{text-align:center;font-size:12.5px;font-weight:700;color:#dcefff;margin-bottom:7px}
+table{width:100%;border-collapse:collapse;font-size:12.8px}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid rgba(120,155,215,.1)}
+th:first-child,td:first-child{text-align:left;color:#c3d0e6}
+thead th{font-size:11.5px;color:var(--dim);font-weight:600;border-bottom-color:rgba(120,155,215,.22)}
+tbody tr:hover{background:rgba(34,211,238,.045)}
+tfoot td{font-weight:700;color:#eaf3ff}
+.donut{width:170px;height:170px;border-radius:50%;position:relative;margin:6px auto 18px;
+  background:conic-gradient(var(--cyan) 0 45%,var(--violet) 45% 75%,var(--gold) 75% 90%,var(--pink) 90% 100%);
+  box-shadow:0 0 40px -12px rgba(34,211,238,.5)}
+.donut::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#0a1120;border:1px solid rgba(120,155,215,.16)}
+.donut span{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:800;z-index:2;letter-spacing:-.02em}
+.donut span small{font-size:10.5px;color:var(--dim);font-weight:500;display:block;text-align:center;letter-spacing:0}
+.uses{display:grid;gap:9px}
+.use{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:center;font-size:12.6px}
+.use i{width:10px;height:10px;border-radius:3px}
+.use span{color:#c6d2e8}
+.use b{font-family:var(--mono);font-size:12.5px;color:#e6efff}
+
+/* compare */
+.cmp{overflow:auto}
+.cmp table{min-width:640px}
+.cmp td.hl{background:rgba(34,211,238,.07);color:#dff7ff;font-weight:600}
+.cmp th.hl{color:var(--cyan)}
+
+/* timeline */
+.tl{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.tl::before{content:"";position:absolute;top:16px;left:6%;right:6%;height:1px;background:linear-gradient(90deg,rgba(34,211,238,.6),rgba(139,92,246,.5),rgba(245,181,68,.5))}
+.tlc{position:relative;padding-top:38px}
+.tlc::before{content:"";position:absolute;top:11px;left:0;width:11px;height:11px;border-radius:50%;background:var(--bg);border:2px solid var(--cyan);box-shadow:0 0 0 4px rgba(34,211,238,.12)}
+.tlc .y{font-family:var(--mono);font-size:12px;color:var(--cyan);letter-spacing:1px}
+.tlc h4{margin:4px 0 10px;font-size:15.5px}
+.tlc ul{margin:0;padding-left:16px;font-size:12.6px;color:#bcc9df}
+.tlc li{margin-bottom:5px}
+.goal{font-size:12px;color:#ffd591;background:rgba(245,181,68,.09);border:1px solid rgba(245,181,68,.2);border-radius:8px;padding:7px 10px;margin-top:10px;display:block}
+
+/* risks/team */
+.two{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+.rk{padding:14px 15px;border-radius:12px;background:rgba(12,19,34,.5);border:1px solid var(--line);margin-bottom:9px}
+.rk b{font-size:13px;color:#ffd8a8}
+.rk p{margin:4px 0 0;font-size:12.3px;color:#b7c4d9}
+.team{display:grid;gap:10px}
+.member{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start;padding:12px;border-radius:12px;background:rgba(12,19,34,.5);border:1px solid var(--line)}
+.member .av{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#08131f;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
+.member b{font-size:13px}.member span{font-size:11.5px;color:var(--dim);display:block;margin-top:2px}
+
+/* footer + misc */
+footer{border-top:1px solid var(--line);padding:34px 0 46px;margin-top:20px}
+.foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;font-size:12.3px;color:var(--dim)}
+.disclaim{max-width:640px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:rgba(16,26,46,.96);
+  border:1px solid rgba(34,211,238,.4);color:#e6f6ff;font-size:13px;padding:11px 18px;border-radius:11px;
+  box-shadow:0 20px 50px -20px rgba(0,0,0,.9);opacity:0;pointer-events:none;transition:.28s;z-index:200;display:flex;gap:9px;align-items:center;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media(max-width:960px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid-lead,.grid-prof,.graph-wrap,.fin,.two{grid-template-columns:1fr}
+  .bm,.uses{grid-template-columns:repeat(2,1fr)}
+  .ue{grid-template-columns:repeat(3,1fr)}
+  .tl{grid-template-columns:1fr}
+  .tl::before{display:none}
+  .tlc{padding-top:24px}
+  .tlc::before{top:2px}
+  nav.main{display:none}
+  .gates{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .wrap{width:calc(100% - 28px)}
+  .price,.bm{grid-template-columns:1fr}
+  .ue{grid-template-columns:repeat(2,1fr)}
+  .live{display:none}
+  .hero{padding-top:48px}
+  section{padding:46px 0}
+  .kv{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="BizMind 商智引擎">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round">
+          <path d="M4 18V6h5a3.5 3.5 0 010 7H6l6 5M15 6h3a3.5 3.5 0 010 7h-3"/>
+        </svg>
+      </span>
+      <span>BizMind<small>商智引擎</small></span>
+    </a>
+    <nav class="main" aria-label="主导航">
+      <a href="#app">产品演示</a>
+      <a href="#model">商业模式</a>
+      <a href="#finance">财务预测</a>
+      <a href="#funding">融资计划</a>
+      <a href="#compete">竞争格局</a>
+      <a href="#roadmap">里程碑</a>
+    </nav>
+    <span class="live"><span class="dot"></span>内测运行中</span>
+    <a class="btn ghost sm" href="#app">进入 Demo</a>
+  </div>
+</header>
+
+<main id="top">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="tagline">商务大数据 <b>×</b> 生成式 AI <span style="color:#5f7091">|</span> 天使轮 · 3,000 万元</span>
+      <h1>让每一个商业决定，<br><span class="grad">都有据可依。</span></h1>
+      <p class="lede">
+        BizMind 商智引擎把散落在工商、招投标、专利、招聘、司法、舆情中的碎片数据，加工成
+        <strong>可被机器推理的企业知识图谱</strong>，再以商务垂类模型与多智能体工作流，
+        回答中小企业最缺的那个问题——<strong>下一步该做什么</strong>。
+        本页面是你的可交互产品演示：商机雷达、客户画像、动态风控、AI 商务助手与知识图谱，全部可直接点开体验。
+      </p>
+      <div class="hero-cta">
+        <a class="btn primary" href="#app">▶ 体验交互 Demo</a>
+        <a class="btn ghost" href="#finance">查看三年财务模型</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="k"><span class="num" data-to="8400">0</span><span>万</span></div><div class="l">企业知识图谱主体</div></div>
+        <div class="stat"><div class="k"><span class="num" data-to="2.6" data-dec="1">0</span><span>亿</span></div><div class="l">商业关系边（27 类）</div></div>
+        <div class="stat"><div class="k"><span class="num" data-to="43">0</span><span>家</span></div><div class="l">内测付费客户 · 合同 186 万元</div></div>
+        <div class="stat"><div class="k"><span class="num" data-to="91">0</span><span>%</span></div><div class="l">内测客户续费率</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRODUCT DEMO ============ -->
+  <section id="app" class="app">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="kicker">Interactive Demo</div>
+          <h2>四个核心模块 + 一个自然语言入口</h2>
+          <p class="sub">数据为演示用模拟样本，交互逻辑与真实产品一致。点击任意条目、切换赛道、向 AI 助手提问，均可获得完整反馈。</p>
+        </div>
+        <span class="chip v">MVP v2.6 · 演示环境</span>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="产品模块">
+        <button class="tab" role="tab" aria-selected="true" data-tab="radar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5"/><path d="M12 3v4M21 12h-4"/></svg>商机雷达
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3.5" y="4" width="17" height="16" rx="3"/><path d="M7 15l3-3 2.5 2.5L17 9"/></svg>客户画像
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="risk">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l8 4v5.5c0 4.3-3.3 7.6-8 8.5-4.7-.9-8-4.2-8-8.5V7z"/><path d="M12 8v5M12 16.4v.2"/></svg>动态风控
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20 15a3 3 0 01-3 3H9l-4 3v-3H6a3 3 0 01-3-3V7a3 3 0 013-3h11a3 3 0 013 3z"/><path d="M8 9h8M8 12.5h5"/></svg>AI 商务助手
+        </button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="graph">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8.2 8.2L10.6 16M15.8 8.2L13.4 16M8.2 7h7.6"/></svg>企业知识图谱
+        </button>
+      </div>
+
+      <!-- 商机雷达 -->
+      <div class="pane on" id="pane-radar" role="tabpanel">
+        <div class="toolbar">
+          <div class="seg" id="indSeg" role="group" aria-label="行业筛选">
+            <button class="on" data-ind="all">全部赛道</button>
+            <button data-ind="新能源装备">新能源装备</button>
+            <button data-ind="医疗器械">医疗器械</button>
+            <button data-ind="工业软件">工业软件</button>
+            <button data-ind="跨境电商">跨境电商</button>
+          </div>
+          <label class="search">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6b7a99" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+            <input id="leadSearch" type="search" placeholder="搜索企业名称 / 城市 / 信号…" aria-label="搜索商机">
+          </label>
+        </div>
+        <div class="grid-lead">
+          <div class="lead-list" id="leadList" role="list"></div>
+          <div class="card detail" id="leadDetail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- 客户画像 -->
+      <div class="pane" id="pane-profile" role="tabpanel">
+        <div class="grid-prof">
+          <div class="card detail">
+            <div class="lab" style="font-size:11px;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase">画像对象</div>
+            <select id="profSelect" class="mono" style="width:100%;margin-top:6px;background:rgba(10,16,32,.7);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--txt);font-family:inherit;font-size:13px">
+              <option>苏州恒锐精密制造有限公司</option>
+              <option>宁波迈思医疗科技有限公司</option>
+              <option>深圳擎云工业软件有限公司</option>
+              <option>杭州启帆跨境电子商务有限公司</option>
+              <option>无锡华锐动力设备有限公司</option>
+            </select>
+            <div style="display:flex;align-items:center;gap:18px;margin-top:18px">
+              <div class="ring" id="profRing" style="--p:86;--c:#22d3ee;width:88px;height:88px;font-size:20px"><i></i><span>86</span></div>
+              <div>
+                <div style="font-size:12px;color:var(--dim)">商机热度分（0–100）</div>
+                <div style="font-size:13px;color:#c9d6ea;margin-top:6px">90 天成交概率 <b id="profProb" style="color:var(--green)">78%</b></div>
+                <div style="font-size:12px;color:var(--dim);margin-top:4px">预计客单价 <b id="profAcv" style="color:#e6efff">4.8 万元/年</b></div>
+              </div>
+            </div>
+            <div class="riskline" id="profTags" style="margin-top:16px"></div>
+            <div class="block">
+              <div class="lab">决策链推断</div>
+              <p id="profChain" style="font-size:12.6px"></p>
+            </div>
+            <div class="block">
+              <div class="lab">推荐动作</div>
+              <p id="profAction" style="font-size:12.6px"></p>
+            </div>
+          </div>
+          <div class="card detail">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+              <div class="lab" style="margin:0">五维拆解</div>
+              <span class="chip">数据截止 2026-12-11 T+1</span>
+            </div>
+            <div id="dims"></div>
+            <div id="radarBox" style="margin-top:6px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 动态风控 -->
+      <div class="pane" id="pane-risk" role="tabpanel">
+        <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:14px">
+          <div class="sub" style="margin:0">T+1 级信用预警 · 覆盖司法、税务、舆情与供应链信号</div>
+          <label class="switch"><input type="checkbox" id="autoBlock" checked><span class="sw"></span>自动拦截高风险交易</label>
+        </div>
+        <div class="risk-list" id="riskList"></div>
+        <div class="gates" id="gates">
+          <div class="gate"><div class="g">节点 01 · 账期管理</div><b>账期 60 天</b><div style="font-size:11.5px;color:var(--dim);margin-top:3px">超期自动升级预警</div></div>
+          <div class="gate"><div class="g">节点 02 · 授信审批</div><b>授信额度 120 万</b><div style="font-size:11.5px;color:var(--dim);margin-top:3px">评分低于阈值熔断</div></div>
+          <div class="gate"><div class="g">节点 03 · 合同签署</div><b>在线签署闸门</b><div style="font-size:11.5px;color:var(--dim);margin-top:3px">高风险主体强制复核</div></div>
+        </div>
+      </div>
+
+      <!-- AI 助手 -->
+      <div class="pane" id="pane-chat" role="tabpanel">
+        <div class="grid-lead">
+          <div class="card chat">
+            <div class="chat-head">
+              <div class="avatar">AI</div>
+              <div style="flex:1">
+                <div style="font-size:13.5px;font-weight:600">AI 商务助手 · 编排式多智能体</div>
+                <div style="font-size:11px;color:var(--dim)">检索 → 分析 → 研判 → 写作 → 质检，五类智能体协同</div>
+              </div>
+              <span class="chip g">证据链已启用</span>
+            </div>
+            <div class="chat-body" id="chatBody"></div>
+            <div class="prompts" id="prompts">
+              <button data-q="生成客户研判报告">生成客户研判报告</button>
+              <button data-q="这个行业未来两个季度的采购预算会流向哪里？">行业预算流向</button>
+              <button data-q="竞品对标分析">竞品对标分析</button>
+              <button data-q="投标策略建议">投标策略建议</button>
+            </div>
+            <form class="chat-foot" id="chatForm">
+              <input id="chatInput" type="text" placeholder="用一句话提问，例如：哪 100 家客户值得今天打电话？" autocomplete="off" aria-label="向 AI 商务助手提问">
+              <button class="btn primary sm" type="submit">发送</button>
+            </form>
+          </div>
+          <div class="card insp">
+            <div class="lab" style="font-size:11px;letter-spacing:1.6px;color:var(--dim);text-transform:uppercase">本次回答的证据链</div>
+            <div class="tagrow" style="margin-top:10px" id="chainList">
+              <span class="chip">工商登记</span><span class="chip">招投标公告</span><span class="chip">司法涉诉</span><span class="chip">企业年报</span><span class="chip">舆情信号</span>
+            </div>
+            <div class="block" style="margin-top:8px">
+              <div class="lab">质检智能体 · 幻觉拦截</div>
+              <p>所有结论强制携带数据出处与时间戳；无出处字段自动降级为「待核实」，置信度低于 0.6 不进入报告正文。</p>
+            </div>
+            <div class="kv" style="margin-top:14px">
+              <div><b>3.0%</b><span>幻觉率目标上限</span></div>
+              <div><b>18–26pp</b><span>垂类模型准确率增益</span></div>
+              <div><b>-60%</b><span>推理成本下降</span></div>
+              <div><b>42 万</b><span>商务语料条数</span></div>
+            </div>
+            <button class="btn ghost sm" style="width:100%;justify-content:center;margin-top:14px" id="exportBtn">⤓ 导出报告（PPT / Word）</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 知识图谱 -->
+      <div class="pane" id="pane-graph" role="tabpanel">
+        <div class="graph-wrap">
+          <div class="graph-box" id="graphBox">
+            <svg id="graphSvg" viewBox="0 0 640 400" role="img" aria-label="企业知识图谱多跳关系演示"></svg>
+            <div style="position:absolute;left:14px;bottom:12px;font-size:11px;color:var(--dim)">点击任意节点，查看多跳关系推演</div>
+          </div>
+          <div class="card insp" id="graphInsp">
+            <div class="tagrow"><span class="chip v">多跳查询</span><span class="chip">27 类关系边</span></div>
+            <h3 style="margin:0;font-size:15px" id="gTitle">选择左侧节点</h3>
+            <p style="font-size:12.4px;color:var(--dim);margin:6px 0 0" id="gDesc">点击图谱节点查看该实体的关联推理结果。</p>
+            <div class="hops" id="gHops"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ BUSINESS MODEL ============ -->
+  <section id="model">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="kicker">Business Model</div>
+          <h2>订阅为主、增量为辅的四条收入线</h2>
+          <p class="sub">标准版 1.98 万元 / 年（5 席位），专业版 4.8 万元 / 年（20 席位），旗舰版 12 万元起，含 API 调用额度。</p>
+        </div>
+        <span class="chip o">目标 NDR 115%</span>
+      </div>
+      <div class="bm reveal">
+        <div class="bmc"><span class="strip"></span><div class="pct grad">62%</div><div class="nm">SaaS 订阅</div><div class="ds">按席位与模块组合收费，现金流稳定、可预测</div></div>
+        <div class="bmc"><span class="strip" style="background:linear-gradient(180deg,#8b5cf6,#f472b6)"></span><div class="pct grad">15%</div><div class="nm">按量调用</div><div class="ds">报告生成、图谱查询、批量评分，0.2–2 元/次</div></div>
+        <div class="bmc"><span class="strip" style="background:linear-gradient(180deg,#f5b544,#f87171)"></span><div class="pct grad">18%</div><div class="nm">私有化与定制</div><div class="ds">一次性 30–200 万元 + 每年 15% 维保</div></div>
+        <div class="bmc"><span class="strip" style="background:linear-gradient(180deg,#34d399,#22d3ee)"></span><div class="pct grad">5%</div><div class="nm">数据与咨询增值</div><div class="ds">白皮书、定制榜单、专家陪跑，拉高客单价</div></div>
+      </div>
+      <div class="ue reveal">
+        <div><b>8,000<span style="font-size:11px">元</span></b><span>获客成本 CAC</span></div>
+        <div><b>2.6<span style="font-size:11px">万元</span></b><span>年均付费 ARPU</span></div>
+        <div><b>70%</b><span>毛利率</span></div>
+        <div><b>4.2<span style="font-size:11px">年</span></b><span>平均生命周期</span></div>
+        <div><b>8.5×</b><span>LTV / CAC</span></div>
+        <div><b>7<span style="font-size:11px">个月</span></b><span>回本周期</span></div>
+      </div>
+      <div class="price reveal">
+        <div class="pr"><div class="pn">标准版</div><div class="pp">1.98<small> 万元/年</small></div><div class="pd">5 席位 · 商机雷达 + 客户画像</div></div>
+        <div class="pr hot"><div class="pn" style="color:var(--cyan)">专业版 · 主推</div><div class="pp">4.8<small> 万元/年</small></div><div class="pd">20 席位 · 四模块全开 + API 额度</div></div>
+        <div class="pr"><div class="pn">旗舰版</div><div class="pp">12<small> 万元起</small></div><div class="pd">私有化 / 专属云 · 全量图谱离线交付</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINANCE ============ -->
+  <section id="finance">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="kicker">Financial Projection</div>
+          <h2>三年财务预测 · 2028 年实现经营性盈亏平衡</h2>
+          <p class="sub">单位：人民币万元。毛利率随模型自研比例提升与数据采购规模效应改善，由 68% 提升至 75%。</p>
+        </div>
+        <span class="chip g">2028 年净利转正 +800 万元</span>
+      </div>
+      <div class="fin">
+        <div class="card chart reveal">
+          <div class="legend">
+            <span><i style="background:#22d3ee"></i>SaaS 订阅</span>
+            <span><i style="background:#8b5cf6"></i>按量调用</span>
+            <span><i style="background:#f5b544"></i>私有化定制</span>
+            <span><i style="background:#34d399"></i>增值服务</span>
+          </div>
+          <div class="bars" id="bars">
+            <div class="bcol"><span class="val">1,200</span><div class="stack" data-h="10">
+              <div style="background:#22d3ee;flex:760"></div><div style="background:#8b5cf6;flex:180"></div>
+              <div style="background:#f5b544;flex:210"></div><div style="background:#34d399;flex:50"></div></div><div class="yr">2026</div></div>
+            <div class="bcol"><span class="val">5,000</span><div class="stack" data-h="35">
+              <div style="background:#22d3ee;flex:3150"></div><div style="background:#8b5cf6;flex:750"></div>
+              <div style="background:#f5b544;flex:900"></div><div style="background:#34d399;flex:200"></div></div><div class="yr">2027</div></div>
+            <div class="bcol"><span class="val">14,200</span><div class="stack" data-h="84">
+              <div style="background:#22d3ee;flex:8900"></div><div style="background:#8b5cf6;flex:2100"></div>
+              <div style="background:#f5b544;flex:2600"></div><div style="background:#34d399;flex:600"></div></div><div class="yr">2028</div></div>
+          </div>
+          <div style="font-size:11.5px;color:var(--dim);padding:12px 0 6px;border-top:1px dashed rgba(120,155,215,.16);margin-top:14px">
+            盈亏平衡的三个关键变量：客单价 2.0→3.0 万元、销售人效 55→110 万元/人、推理成本再降 50%。任意两项达成即可将平衡点提前至 2027 Q4。
+          </div>
+        </div>
+        <div class="card detail reveal">
+          <div class="lab" style="margin:0 0 10px">核心财务表</div>
+          <table>
+            <thead><tr><th>项目</th><th>2026</th><th>2027</th><th>2028</th></tr></thead>
+            <tbody>
+              <tr><td>营业收入</td><td>1,200</td><td>5,000</td><td>14,200</td></tr>
+              <tr><td>毛利润</td><td>816</td><td>3,600</td><td>10,650</td></tr>
+              <tr><td>毛利率</td><td>68%</td><td>72%</td><td>75%</td></tr>
+              <tr><td>研发费用</td><td>1,150</td><td>1,900</td><td>3,400</td></tr>
+              <tr><td>销售与市场</td><td>1,000</td><td>2,300</td><td>5,200</td></tr>
+              <tr><td>管理费用</td><td>470</td><td>620</td><td>1,250</td></tr>
+              <tr><td>营业成本</td><td>384</td><td>1,400</td><td>3,550</td></tr>
+            </tbody>
+            <tfoot><tr><td>净利润</td><td style="color:#ffb4b4">-1,804</td><td style="color:#ffb4b4">-1,220</td><td style="color:#8ff0c4">+800</td></tr></tfoot>
+          </table>
+          <div class="kv" style="margin-top:14px">
+            <div><b>600 → 4,000</b><span>付费客户数（家）</span></div>
+            <div><b>35 → 140</b><span>团队规模（人）</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FUNDING ============ -->
+  <section id="funding">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="kicker">Funding</div>
+          <h2>天使轮 3,000 万元 · 出让 15%</h2>
+          <p class="sub">投前估值 1.7 亿元。本轮资金支撑 24 个月运营，驱动三年规划前两年执行，并预留 8% 期权池。</p>
+        </div>
+        <span class="chip">A 轮计划于 2028 年启动</span>
+      </div>
+      <div class="fin">
+        <div class="card detail reveal">
+          <div class="donut"><span>3,000<small>万元 · 天使轮</small></span></div>
+          <div class="uses">
+            <div class="use"><i style="background:#22d3ee"></i><span>研发与模型迭代</span><b>1,350 万 · 45%</b></div>
+            <div class="use"><i style="background:#8b5cf6"></i><span>市场与销售</span><b>900 万 · 30%</b></div>
+            <div class="use"><i style="background:#f5b544"></i><span>数据授权与算力</span><b>450 万 · 15%</b></div>
+            <div class="use"><i style="background:#f472b6"></i><span>合规与运营</span><b>300 万 · 10%</b></div>
+          </div>
+        </div>
+        <div class="card detail reveal">
+          <div class="lab" style="margin:0 0 12px">资金具体安排</div>
+          <table>
+            <thead><tr><th>用途</th><th>金额</th><th>安排</th></tr></thead>
+            <tbody>
+              <tr><td>研发与模型迭代</td><td class="mono">1,350</td><td style="text-align:left;font-size:11.8px;color:var(--muted)">团队扩编、BizLLM 迭代、Agent 编排引擎</td></tr>
+              <tr><td>市场与销售</td><td class="mono">900</td><td style="text-align:left;font-size:11.8px;color:var(--muted)">区域销售中心、渠道、内容营销</td></tr>
+              <tr><td>数据授权与算力</td><td class="mono">450</td><td style="text-align:left;font-size:11.8px;color:var(--muted)">数据授权续费、GPU 与向量库</td></tr>
+              <tr><td>合规与运营</td><td class="mono">300</td><td style="text-align:left;font-size:11.8px;color:var(--muted)">等保三级、ISO27001、法务与日常</td></tr>
+            </tbody>
+          </table>
+          <div class="block">
+            <div class="lab">退出路径</div>
+            <p>企业服务软件厂商并购、数据要素交易所生态整合、产业集团战略收购；亦保留独立 IPO 路径。</p>
+          </div>
+          <button class="btn primary" style="margin-top:16px;width:100%;justify-content:center" data-toast="已记录您的意向 — 演示环境下不会真实提交，感谢体验 BizMind">预约投资人沟通</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPETITION ============ -->
+  <section id="compete">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="kicker">Competition</div>
+          <h2>占据「决策动作层」的空白地带</h2>
+          <p class="sub">不与查询工具比数据条目数，不与 CRM 比流程完备度，而是输出「下一步做什么」，并用成交率与回款周期证明 ROI。</p>
+        </div>
+      </div>
+      <div class="card detail cmp reveal">
+        <table>
+          <thead><tr><th>维度</th><th>工商数据查询工具</th><th>CRM 厂商</th><th>通用 AI 平台</th><th class="hl">BizMind</th></tr></thead>
+          <tbody>
+            <tr><td>核心输出</td><td>静态画像</td><td>流程记录</td><td>模型能力</td><td class="hl">决策建议 + 证据链</td></tr>
+            <tr><td>数据广度</td><td>强</td><td>弱</td><td>弱</td><td class="hl">强</td></tr>
+            <tr><td>企业内部数据</td><td>无</td><td>强</td><td>弱</td><td class="hl">强（连接器汇入）</td></tr>
+            <tr><td>ROI 可量化</td><td>弱</td><td>中</td><td>弱</td><td class="hl">强</td></tr>
+            <tr><td>年费区间</td><td>0.3–2 万</td><td>3–30 万</td><td>20 万起</td><td class="hl">2–12 万</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="two" style="margin-top:16px">
+        <div class="card detail reveal">
+          <div class="lab" style="margin:0 0 10px">三层壁垒</div>
+          <div class="rk"><b>① 数据飞轮</b><p>客户每次查询、采纳或否决建议、成交与坏账，都以脱敏聚合方式回流为标注信号。公开数据人人可买，但「哪条信号最终带来成交」只有跑在业务里的产品才能获得。</p></div>
+          <div class="rk"><b>② 行业纵深</b><p>按产业链纵向切分，优先打透新能源装备、医疗器械、工业软件、跨境电商四个赛道，建立独立指标体系与话术库。</p></div>
+          <div class="rk"><b>③ 合规资产</b><p>数据采集合规、授权链路存证、个人信息脱敏、跨境传输评估全流程；等保三级与 ISO27001 在办。合规从成本项变为准入门槛。</p></div>
+        </div>
+        <div class="card detail reveal">
+          <div class="lab" style="margin:0 0 10px">主要风险与应对</div>
+          <div class="rk"><b>数据合规风险</b><p>坚持「公开 + 授权」双来源，建立授权链路存证与脱敏流水线，设立数据合规委员会。</p></div>
+          <div class="rk"><b>大模型幻觉风险</b><p>强制证据链引用、置信度分级、关键结论人工复核开关，幻觉率控制在 3% 以内。</p></div>
+          <div class="rk"><b>竞争风险</b><p>加速垂类深度与飞轮积累，以私有化与合规资产差异化，早期以生态合作代替正面消耗。</p></div>
+          <div class="rk"><b>商业化风险</b><p>按效果计价入门套餐、30 天可退款试用、以 ROI 报告作为续费依据。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROADMAP ============ -->
+  <section id="roadmap">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="kicker">Roadmap</div>
+          <h2>标杆 — 复制 — 下沉 三段式路径</h2>
+          <p class="sub">第一年聚焦长三角与珠三角打标杆，第二年渠道复制，第三年 PLG 下沉至 50 人以下小微企业。</p>
+        </div>
+      </div>
+      <div class="tl reveal">
+        <div class="tlc">
+          <div class="y">2026 · 验证期</div>
+          <h4>打透 200 家标杆客户</h4>
+          <ul>
+            <li>6 个行业知识图谱覆盖，四模块正式版发布</li>
+            <li>付费客户 600 家，收入 1,200 万元</li>
+            <li>上海、深圳区域销售中心，团队 35 人</li>
+          </ul>
+          <span class="goal">关键指标：客户续费率 ≥ 85%</span>
+        </div>
+        <div class="tlc">
+          <div class="y">2027 · 复制期</div>
+          <h4>渠道杠杆 + 自助注册版</h4>
+          <ul>
+            <li>客户 2,000 家，收入 5,000 万元</li>
+            <li>NDR 提升至 112%，完成等保三级认证</li>
+            <li>渠道收入占比达到 30%，团队 80 人</li>
+          </ul>
+          <span class="goal">关键指标：渠道收入占比 30%</span>
+        </div>
+        <div class="tlc">
+          <div class="y">2028 · 规模化期</div>
+          <h4>经营性盈亏平衡</h4>
+          <ul>
+            <li>客户 4,000 家，总收入 1.42 亿元</li>
+            <li>启动 A 轮或战略融资，团队 140 人</li>
+            <li>东南亚市场产品本地化验证</li>
+          </ul>
+          <span class="goal">关键指标：净利转正 +800 万元</span>
+        </div>
+      </div>
+
+      <div class="two" style="margin-top:26px">
+        <div class="card detail reveal">
+          <div class="lab" style="margin:0 0 10px">团队 · 产业 + 算法 + 商业化三角</div>
+          <div class="team">
+            <div class="member"><div class="av">产</div><div><b>产业负责人</b><span>曾主导大型供应链数据平台建设，负责行业 Know-how 与客户交付</span></div></div>
+            <div class="member"><div class="av">算</div><div><b>算法负责人</b><span>来自头部大模型团队，具备企业级模型微调经验，负责 BizLLM 与智能体体系</span></div></div>
+            <div class="member"><div class="av">商</div><div><b>商业化负责人</b><span>深耕 B2B 软件销售十年，具备规模化渠道搭建经验</span></div></div>
+          </div>
+          <div class="kv"><div><b>23 人</b><span>当前团队规模</span></div><div><b>65%</b><span>研发人员占比</span></div></div>
+        </div>
+        <div class="card detail reveal">
+          <div class="lab" style="margin:0 0 10px">合规、数据安全与社会价值</div>
+          <p style="font-size:12.7px;color:#c4d0e6">平台实行「数据分类分级 + 最小必要 + 用途限定」三原则：所有采集字段登记用途与授权依据，个人信息脱敏后入图，客户自有数据单向汇入、租户隔离存储，支持随时导出与彻底删除。技术上通过字段级加密、审计日志、权限最小化与模型侧不可逆训练隔离，确保客户数据不被用于跨租户训练。</p>
+          <div class="block">
+            <p style="font-size:12.7px">当一个年营收 5,000 万元的制造企业，也能用上过去只有大集团才负担得起的商业情报能力时，市场的信息不对称会被削弱，资源将更多流向真正有产品力的企业。</p>
+          </div>
+          <div class="riskline" style="margin-top:14px">
+            <span class="chip g">等保三级（在办）</span><span class="chip g">ISO27001（在办）</span><span class="chip">数据分类分级</span><span class="chip">租户隔离</span><span class="chip">审计日志</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#22d3ee" stroke-width="2.2" stroke-linejoin="round"><path d="M4 18V6h5a3.5 3.5 0 010 7H6l6 5M15 6h3a3.5 3.5 0 010 7h-3"/></svg>
+      </span><span>BizMind<small>商智引擎</small></span></div>
+      <div class="disclaim">商智引擎（北京）科技有限公司（筹）· 商业计划书演示页，编制日期 2026 年 12 月。<br>
+      本页面全部数据为商业计划书中的规划数据与演示用模拟样本，不构成任何要约、承诺或投资建议。</div>
+    </div>
+    <div style="text-align:right">
+      <div>天使轮 · 人民币 3,000 万元 · 出让 15%</div>
+      <div style="margin-top:4px">投前估值 1.7 亿元 · 2026 年 12 月</div>
+      <div style="margin-top:10px"><a href="#app" style="color:var(--cyan)">回到产品演示 ↑</a></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span></div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------------- toast ---------------- */
+  var toastEl = $("#toast"), toastText = $("#toastText"), toastTimer = null;
+  function toast(msg) {
+    toastText.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2600);
+  }
+
+  /* ---------------- tabs ---------------- */
+  var tabs = $$(".tab");
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      tabs.forEach(function (x) { x.setAttribute("aria-selected", x === t ? "true" : "false"); });
+      $$(".pane").forEach(function (p) {
+        p.classList.toggle("on", p.id === "pane-" + t.getAttribute("data-tab"));
+      });
+      if (t.getAttribute("data-tab") === "profile") setTimeout(drawRadar, 80);
+      if (t.getAttribute("data-tab") === "chat") $("#chatInput").focus();
+    });
+  });
+
+  /* ---------------- 商机雷达 ---------------- */
+  var LEADS = [
+    { id: 1, name: "苏州恒锐精密制造有限公司", ind: "新能源装备", region: "苏州", rev: "8,200 万元", score: 94, prob: 78, acv: "12 万元", cycle: "45 天",
+      signals: ["扩产备案", "国网中标", "新增专利 3 项"],
+      reason: "本周新备案 2.1 亿元产线扩建项目，且在三周前中标国家电网 1.4 亿元订单。按同类企业扩产节奏，备件与工装采购通常在中标后 45 天启动，现在正值供应商筛选窗口。",
+      script: "王总您好，看到贵司中标国网 1.4 亿订单、并已备案新的产线扩建，我们先整理了一份《精密制造扩产期供应商准入清单》，含同类企业 3 年内的评审要点与 12 家已通过验证的二供名单，想用 20 分钟给采购与工艺负责人同步一下？" },
+    { id: 2, name: "常州华擎电机有限公司", ind: "新能源装备", region: "常州", rev: "3.4 亿元", score: 88, prob: 66, acv: "4.8 万元", cycle: "60 天",
+      signals: ["招聘扩张", "实控人变更", "对外担保"],
+      reason: "近 60 天新增 27 个岗位，集中在工艺与质量，且实控人于上月完成变更——新股东来自整车厂供应链，通常伴随供应商体系重构。",
+      script: "李总，注意到贵司近期在扩招工艺与质量团队，且新股东有整车厂供应链背景。我们梳理了 9 家完成体系重构的电机企业，平均在切换后第 2 个季度出现二供导入需求，这份对标清单或许对您有用。" },
+    { id: 3, name: "合肥中科储能技术有限公司", ind: "新能源装备", region: "合肥", rev: "1.6 亿元", score: 82, prob: 61, acv: "4.8 万元", cycle: "75 天",
+      signals: ["融资到账", "环评公示", "竞品渗透"],
+      reason: "B 轮 2 亿元到账 18 天，环评刚公示。历史上同轮次储能企业平均在到账后 90 天内启动数字化采购，是预算最充裕的时点。",
+      script: "张总，看到贵司 B 轮资金到账、环评也已公示。这个阶段通常要同步搭销售与供应链的数字化底座，我们有 3 家储能客户的落地时间表，可以直接复用到您的节奏上。" },
+    { id: 4, name: "宁波迈思医疗科技有限公司", ind: "医疗器械", region: "宁波", rev: "9,600 万元", score: 91, prob: 74, acv: "12 万元", cycle: "90 天",
+      signals: ["三类证获批", "集采中标", "海外注册"],
+      reason: "上月拿到三类医疗器械注册证，并在省级集采中中标两个包。获证后 6 个月是渠道招商高峰，经销商尽调需求集中爆发。",
+      script: "陈总，恭喜三类证获批、集采双包中标。获证后半年是经销商招商高峰，也是最容易踩坑的阶段——我们整理了 40 家同赛道经销商的真实回款与履约数据，可以先帮您把候选名单过一遍。" },
+    { id: 5, name: "深圳安诺生物材料有限公司", ind: "医疗器械", region: "深圳", rev: "6,300 万元", score: 79, prob: 52, acv: "4.8 万元", cycle: "60 天",
+      signals: ["临床入组", "高管离职", "涉诉 1 起"],
+      reason: "核心临床试验进入入组阶段，但同时有 1 起买卖合同纠纷在诉——扩张与风险并存，适合以风控为切入话题。",
+      script: "刘总，贵司临床入组进展不错。我们在做器械企业供应链风险监测时，发现行业里买卖合同纠纷 70% 集中在临床放量期的原料备货环节，这里有一份自查清单，想先发您参考。" },
+    { id: 6, name: "深圳擎云工业软件有限公司", ind: "工业软件", region: "深圳", rev: "1.2 亿元", score: 89, prob: 70, acv: "12 万元", cycle: "60 天",
+      signals: ["生态签约", "研发扩编", "政府采购"],
+      reason: "刚与两家头部机床厂商签署生态协议，且进入某省级政府采购目录。生态扩张期最需要的是快速识别高匹配 ISV 与集成商。",
+      script: "赵总，看到贵司刚签下两家机床厂生态协议。生态扩张最耗销售精力的是筛 ISV——我们有 1,800 家工业软件集成商的资质与项目履历图谱，10 分钟就能拉出与您产品匹配的名单。" },
+    { id: 7, name: "南京工汇智造信息科技有限公司", ind: "工业软件", region: "南京", rev: "5,800 万元", score: 76, prob: 48, acv: "4.8 万元", cycle: "75 天",
+      signals: ["专利增长", "新设子公司", "招聘收缩"],
+      reason: "专利与新设子公司显示产品线扩张，但招聘出现收缩，说明预算偏紧——适合以「降低获客成本」而非「提升效率」切入。",
+      script: "孙总，贵司今年新设了两家区域子公司、专利也在增长。预算紧的时候，我们通常建议先把钱花在「找对客户」上——同赛道 3 家客户把 CAC 降了 41%，路径可以复用。" },
+    { id: 8, name: "杭州启帆跨境电子商务有限公司", ind: "跨境电商", region: "杭州", rev: "2.7 亿元", score: 90, prob: 72, acv: "4.8 万元", cycle: "45 天",
+      signals: ["旺季备货", "海外仓扩张", "供应商集中"],
+      reason: "Q4 旺季备货高峰，且新增两个海外仓。供应商集中度偏高（前 3 家占 68%），断供风险与议价空间同时存在。",
+      script: "周总，旺季前我们跑了一遍贵司的供应商集中度，前 3 家占 68%，比同规模卖家高 21 个百分点。这份《旺季断供压力测试》含替代供应商 37 家，或许能帮您在备货期多一层保险。" },
+    { id: 9, name: "广州海途供应链管理有限公司", ind: "跨境电商", region: "广州", rev: "1.1 亿元", score: 74, prob: 45, acv: "1.98 万元", cycle: "30 天",
+      signals: ["新开航线", "客户结构变化", "投诉上升"],
+      reason: "新开东南亚航线，但客户结构中中小卖家占比上升、投诉率同步走高，服务能力承压，是引入客户分层工具的时机。",
+      script: "吴总，看到贵司新开了东南亚航线。客户结构里中小卖家变多以后，服务成本通常会被拉高——我们有 5 家货代客户用客户分层把毛利拉回了 3 个点，案例可以直接发给您。" },
+    { id: 10, name: "东莞锐迈智能装备有限公司", ind: "新能源装备", region: "东莞", rev: "4,100 万元", score: 71, prob: 41, acv: "1.98 万元", cycle: "45 天",
+      signals: ["厂房租赁", "设备采购", "股东增资"],
+      reason: "刚完成厂房租赁与设备采购，股东同步增资，处于产能爬坡早期，预算有限但对线索极度渴求。",
+      script: "何总，看到新厂房已落地。产能爬坡期最难的是把第一批订单跑通——我们有 6 家同规模装备企业的前 12 个月客户获取路径，可以先给您做个参考。" },
+    { id: 11, name: "苏州明鉴医疗影像科技有限公司", ind: "医疗器械", region: "苏州", rev: "3,900 万元", score: 68, prob: 38, acv: "1.98 万元", cycle: "60 天",
+      signals: ["注册检验", "团队扩张", "无销售团队"],
+      reason: "产品仍在注册检验阶段，尚无专职销售团队，付费能力有限，建议放入长期培育池而非当期主攻。",
+      script: "周总，贵司还在注册检验阶段，现阶段其实不需要买客户数据，更需要的是「同类产品拿证后的前 100 家客户长什么样」——这份免费样本先发您，等拿证我们再聊。" },
+    { id: 12, name: "上海数联云创信息技术有限公司", ind: "工业软件", region: "上海", rev: "7,500 万元", score: 65, prob: 34, acv: "4.8 万元", cycle: "90 天",
+      signals: ["产品重构", "竞品挤压", "预算冻结"],
+      reason: "正在做产品重构，且主要竞品在相邻赛道完成融资，短期预算冻结，属于「关系维护型」商机。",
+      script: "钱总，知道贵司在做产品重构，这时候不适合谈采购。先给您一份《相邻赛道竞品融资后的定价动作》观察，等重构告一段落我们再约。" }
+  ];
+  var state = { ind: "all", q: "", sel: 1 };
+
+  function ringColor(s) { return s >= 90 ? "#22d3ee" : s >= 80 ? "#8b5cf6" : s >= 70 ? "#f5b544" : "#64748b"; }
+
+  function leadRow(l) {
+    return '<div class="lead' + (l.id === state.sel ? " sel" : "") + '" role="listitem" tabindex="0" data-id="' + l.id + '">' +
+      '<div class="ring" style="--p:' + l.score + ';--c:' + ringColor(l.score) + '"><i></i>' + l.score + "</div>" +
+      '<div><div class="n">' + l.name + '</div><div class="m"><span>' + l.ind + "</span><span>·</span><span>" + l.region +
+      "</span><span>·</span><span>" + l.rev + "</span></div></div>" +
+      '<div style="text-align:right"><span class="chip' + (l.score >= 90 ? " g" : l.score >= 80 ? " v" : " o") + '">' + l.prob + "% 成交概率</span></div></div>";
+  }
+
+  function renderLeads() {
+    var q = state.q.trim().toLowerCase();
+    var list = LEADS.filter(function (l) {
+      if (state.ind !== "all" && l.ind !== state.ind) return false;
+      if (!q) return true;
+      return (l.name + l.ind + l.region + l.signals.join("")).toLowerCase().indexOf(q) >= 0;
+    });
+    $("#leadList").innerHTML = list.length ? list.map(leadRow).join("") :
+      '<div style="padding:34px 16px;text-align:center;color:#6b7a99;font-size:13px">没有匹配的商机，换个关键词试试</div>';
+    if (!list.some(function (l) { return l.id === state.sel; }) && list.length) state.sel = list[0].id;
+
+    $$("#leadList .lead[data-id]").forEach(function (row) {
+      var act = function () { state.sel = +row.getAttribute("data-id"); renderLeads(); };
+      row.addEventListener("click", act);
+      row.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+    });
+    renderDetail();
+  }
+
+  function renderDetail() {
+    var l = LEADS.filter(function (x) { return x.id === state.sel; })[0] || LEADS[0];
+    $("#leadDetail").innerHTML =
+      '<h3>' + l.name + ' <span class="chip v">' + l.ind + "</span></h3>" +
+      '<div class="url mono">知识图谱 ID · KM-' + String(840000 + l.id * 137 + l.score) + " · 数据更新 2026-12-11 T+1</div>" +
+      '<div class="block"><div class="lab">触发信号</div><div class="riskline">' +
+      l.signals.map(function (s) { return '<span class="chip">' + s + "</span>"; }).join("") + "</div></div>" +
+      '<div class="block"><div class="lab">为什么现在联系</div><div class="quote">' + l.reason + "</div></div>" +
+      '<div class="block"><div class="lab">推荐切入话术（可直接复制）</div><div class="quote" style="border-left-color:#8b5cf6;background:rgba(139,92,246,.07)">' + l.script + "</div></div>" +
+      '<div class="kv"><div><b>' + l.score + "</b><span>商机热度分</span></div>" +
+      '<div><b style="color:#8ff0c4">' + l.prob + "%</b><span>90 天成交概率</span></div>" +
+      '<div><b>' + l.acv + "</b><span>建议客单价 / 年</span></div>" +
+      '<div><b>' + l.cycle + "</b><span>预计签约周期</span></div></div>" +
+      '<button class="btn primary sm" style="margin-top:14px;width:100%;justify-content:center" data-report="' + l.name + '">一键生成研判报告 →</button>';
+  }
+
+  $$("#indSeg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      $$("#indSeg button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      state.ind = b.getAttribute("data-ind");
+      renderLeads();
+    });
+  });
+  $("#leadSearch").addEventListener("input", function (e) { state.q = e.target.value; renderLeads(); });
+
+  document.addEventListener("click", function (e) {
+    var rep = e.target.closest("[data-report]");
+    if (rep) {
+      var nm = rep.getAttribute("data-report");
+      $$(".tab").forEach(function (x) {
+        var on = x.getAttribute("data-tab") === "chat";
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $$(".pane").forEach(function (p) { p.classList.toggle("on", p.id === "pane-chat"); });
+      sendQuery("生成 " + nm + " 的客户研判报告");
+      window.scrollTo({ top: $("#app").offsetTop - 70, behavior: "smooth" });
+      return;
+    }
+    var tb = e.target.closest("[data-toast]");
+    if (tb) toast(tb.getAttribute("data-toast"));
+  });
+
+  /* ---------------- 客户画像 ---------------- */
+  var PROFILES = {
+    "苏州恒锐精密制造有限公司": { score: 94, prob: 78, acv: "12 万元/年", dims: [86, 92, 74, 81, 63],
+      tags: [["g", "付款能力 A 级"], ["", "扩产中"], ["v", "决策链已锁定"], ["o", "竞品渗透 1 家"]],
+      chain: "董事长王××（实控人，持股 61%）→ 总经理 → 采购总监（决策影响者）→ 工艺部（技术把关）。历史采购中，采购总监主导的 3 笔合同平均决策周期 42 天，与您的 45 天预期吻合。",
+      action: "本周内以「扩产期供应商准入清单」为钩子联系采购总监，同步抄送工艺负责人；不建议直接联系实控人（近 12 个月未对外部供应商直接批复低于 50 万元合同）。" },
+    "宁波迈思医疗科技有限公司": { score: 91, prob: 74, acv: "12 万元/年", dims: [74, 84, 88, 69, 71],
+      tags: [["g", "集采中标"], ["", "三类证已获批"], ["v", "渠道招商期"]],
+      chain: "总经理（创始人，持股 42%）→ 市场总监（渠道负责人）→ 大区经理 ×4。渠道决策高度集中于市场总监，历史上 80% 的经销商准入由其一人签字。",
+      action: "先给市场总监发送同赛道 40 家经销商的回款与履约对比，再约其与 2 家重点经销商联合会议；避开集采执行月（下月）的预算冻结窗口。" },
+    "深圳擎云工业软件有限公司": { score: 89, prob: 70, acv: "12 万元/年", dims: [78, 76, 82, 74, 58],
+      tags: [["v", "生态扩张"], ["", "政府采购目录"], ["g", "研发投入高"]],
+      chain: "CEO → 生态合作部（新设，直接向 CEO 汇报）→ 解决方案总监。生态部门处于建制期，对新供应商的接受窗口通常只有 6 个月。",
+      action: "以「1,800 家集成商资质图谱」切入生态合作部，提案做成联合白皮书而非单纯软件采购，可绕开采购流程直接进入生态预算。" },
+    "杭州启帆跨境电子商务有限公司": { score: 90, prob: 72, acv: "4.8 万元/年", dims: [82, 70, 66, 88, 77],
+      tags: [["o", "供应商集中度 68%"], ["", "旺季备货"], ["r", "断供风险中高"]],
+      chain: "CEO（持股 55%）→ 供应链 VP → 品类采购经理 ×3。旺季期间供应链 VP 拥有 200 万元以内的独立决策额度。",
+      action: "在 10 天内（旺季备货窗口关闭前）以《旺季断供压力测试》切入供应链 VP，把首单压到标准版 1.98 万元以缩短决策，Q1 后升级专业版。" },
+    "无锡华锐动力设备有限公司": { score: 62, prob: 27, acv: "1.98 万元/年", dims: [58, 49, 44, 52, 39],
+      tags: [["r", "涉诉 2 起"], ["o", "预算冻结"], ["", "竞品已签 2 年"]],
+      chain: "实控人亲属任总经理，决策高度家族化；采购负责人近 8 个月更换 2 次，决策链不稳定。",
+      action: "暂不投入直销资源，转入长期培育池；以季度行业报告维持触达，待其诉讼结案与预算解冻后再评估。" }
+  };
+
+  function drawProfile() {
+    var name = $("#profSelect").value, p = PROFILES[name];
+    if (!p) return;
+    $("#profRing").style.setProperty("--p", p.score);
+    $("#profRing").style.setProperty("--c", ringColor(p.score));
+    $("#profRing").innerHTML = "<i></i><span>" + p.score + "</span>";
+    $("#profProb").textContent = p.prob + "%";
+    $("#profAcv").textContent = p.acv;
+    $("#profTags").innerHTML = p.tags.map(function (t) { return '<span class="chip ' + t[0] + '">' + t[1] + "</span>"; }).join("");
+    $("#profChain").textContent = p.chain;
+    $("#profAction").textContent = p.action;
+    var labels = ["经营规模", "付款能力", "决策链", "采购偏好", "竞品渗透"];
+    $("#dims").innerHTML = labels.map(function (lb, i) {
+      return '<div class="dim"><div class="row"><span>' + lb + "</span><b>" + p.dims[i] + '</b></div><div class="bar"><i style="width:0"></i></div></div>';
+    }).join("");
+    requestAnimationFrame(function () {
+      $$("#dims .bar i").forEach(function (b, i) { b.style.width = p.dims[i] + "%"; });
+    });
+    drawRadar(p.dims);
+  }
+
+  function drawRadar(vals) {
+    var cx = 168, cy = 128, R = 84, n = 5;
+    var labels = ["经营规模", "付款能力", "决策链", "采购偏好", "竞品渗透"];
+    function pt(i, v) {
+      var a = -Math.PI / 2 + i * 2 * Math.PI / n;
+      return [cx + Math.cos(a) * R * (v / 100), cy + Math.sin(a) * R * (v / 100)];
+    }
+    var grid = "";
+    [25, 50, 75, 100].forEach(function (g) {
+      var pts = [];
+      for (var i = 0; i < n; i++) pts.push(pt(i, g));
+      grid += '<polygon points="' + pts.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ") +
+        '" fill="none" stroke="rgba(120,155,215,' + (g === 100 ? ".3" : ".14") + ')" stroke-width="1"/>';
+    });
+    var axes = "", txt = "";
+    for (var i = 0; i < n; i++) {
+      var e = pt(i, 100);
+      axes += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0] + '" y2="' + e[1] + '" stroke="rgba(120,155,215,.16)"/>';
+      var lx = cx + Math.cos(-Math.PI / 2 + i * 2 * Math.PI / n) * (R + 22);
+      var ly = cy + Math.sin(-Math.PI / 2 + i * 2 * Math.PI / n) * (R + 22);
+      txt += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" fill="#8ea0bd" font-size="10.5" text-anchor="middle" dominant-baseline="middle">' + labels[i] + "</text>";
+    }
+    var poly = [];
+    for (var j = 0; j < n; j++) poly.push(pt(j, vals[j]));
+    var d = poly.map(function (q) { return q[0].toFixed(1) + "," + q[1].toFixed(1); }).join(" ");
+    var dots = poly.map(function (q) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3" fill="#22d3ee"/>'; }).join("");
+    $("#radarBox").innerHTML = '<svg viewBox="0 0 336 256" style="width:100%;height:auto;display:block" role="img" aria-label="五维能力雷达图">' +
+      grid + axes + txt +
+      '<polygon points="' + d + '" fill="rgba(34,211,238,.18)" stroke="#22d3ee" stroke-width="1.8"/>' + dots + "</svg>";
+  }
+  $("#profSelect").addEventListener("change", drawProfile);
+
+  /* ---------------- 动态风控 ---------------- */
+  var RISKS = [
+    { lv: "high", t: "无锡华锐动力设备有限公司", s: "新增 2 起买卖合同纠纷，被执行标的 86 万元", tag: "司法涉诉", time: "T+1" },
+    { lv: "high", t: "南京工汇智造信息科技有限公司", s: "核心股东股权被冻结 30%，实控人风险等级上调", tag: "股权冻结", time: "T+1" },
+    { lv: "mid", t: "杭州启帆跨境电子商务有限公司", s: "前三大供应商集中度升至 68%，断供风险评分 +14", tag: "供应链集中", time: "T+1" },
+    { lv: "mid", t: "深圳安诺生物材料有限公司", s: "近 30 天负面舆情 27 条，集中于产品交付延期", tag: "舆情信号", time: "T+1" },
+    { lv: "low", t: "常州华擎电机有限公司", s: "纳税信用等级维持 B 级，未出现欠税记录", tag: "税务", time: "T+1" }
+  ];
+  $("#riskList").innerHTML = RISKS.map(function (r) {
+    var bn = r.lv === "high" ? "高风险" : r.lv === "mid" ? "中风险" : "低风险";
+    return '<div class="risk ' + r.lv + '"><span class="badge ' + r.lv + '">' + bn + "</span>" +
+      '<div><div class="t">' + r.t + '</div><div class="s">' + r.s + '</div></div>' +
+      '<div style="text-align:right"><span class="chip">' + r.tag + '</span><div style="font-size:10.5px;color:#5f7091;margin-top:4px" class="mono">' + r.time + "</div></div></div>";
+  }).join("");
+
+  function updateGates(notify) {
+    var on = $("#autoBlock").checked;
+    $$("#gates .gate").forEach(function (g) { g.classList.toggle("on", on); });
+    if (notify) toast(on ? "已开启：账期 / 授信 / 合同三节点自动拦截高风险交易" : "已关闭自动拦截，仅推送预警，不阻断交易流程");
+  }
+  $("#autoBlock").addEventListener("change", updateGates);
+  updateGates(false);
+
+  /* ---------------- AI 商务助手 ---------------- */
+  var REPLIES = [
+    { keys: ["研判", "报告", "画像", "尽调"],
+      text: "已为「苏州恒锐精密制造有限公司」生成客户研判报告（V3，含 41 条引用）：\n\n一、结论先行\n该客户当前商机热度 94 分，90 天成交概率 78%，建议客单价 12 万元/年（专业版 + 私有化模块）。建议本周内首次触达。\n\n二、四组关键事实\n1. 经营：2025 年营收 8,200 万元，同比 +31%，在手订单已覆盖 2027 Q1 产能。\n2. 付款：近三年无票据逾期，供应商账期稳定在 60 天，付款能力评级 A。\n3. 组织：实控人持股 61%，采购总监实际主导 50 万元以下合同，平均决策 42 天。\n4. 风险：1 起已结案买卖合同纠纷，无未决诉讼，无股权冻结。\n\n三、为什么是现在\n本周新备案 2.1 亿元产线扩建，叠加三周前国网 1.4 亿元中标。同类企业扩产期在「中标后 45 天」启动供应商筛选，当前正处于该窗口的第 12 天。\n\n四、推荐动作\n以《精密制造扩产期供应商准入清单》为钩子联系采购总监，抄送工艺负责人；首访目标不是成交，而是拿到产线 BOM 清单。",
+      cites: ["工商登记 · 2026-12-11", "招投标公告 · 2026-11-24", "企业年报 2025 · 2026-06", "司法涉诉 · 2026-12-10", "招聘数据 · 2026-12-08"] },
+    { keys: ["预算", "行业", "流向", "采购会", "机会"],
+      text: "关于「未来两个季度采购预算流向」，基于 4 个赛道 12.6 万条招投标与备案信号的推演：\n\n1. 新能源装备：Q1 预算向「产线自动化改造」集中，预计规模 380–420 亿元，同比 +19%，但价格战使单项目金额下降 8%。信号最强的是江苏、安徽两省的技改备案。\n\n2. 医疗器械：「设备更新 + 集采续约」双驱动，Q2 预算脉冲明显，影像与体外诊断两类占比 61%，渠道招商预算同步放大。\n\n3. 工业软件：国产化替代预算集中在 Q1 释放，政府采购目录内产品增速 27%，但要求等保三级与信创适配，门槛抬升。\n\n4. 跨境电商：预算从「流量投放」转向「供应链与合规」，海外仓与关税合规类支出增速 34%，是四类中结构变化最大的。\n\n结论：如果只跟一个方向，建议押注「新能源装备的技改 + 医疗器械的渠道招商」两条线，它们的决策周期与您的 45–90 天成交模型最匹配。",
+      cites: ["招投标数据库 · 2026-12-11", "发改备案 · 2026-12-09", "行业研报 42 份 · 2026-11", "海关进出口 · 2026-11"] },
+    { keys: ["竞品", "对标", "竞争"],
+      text: "竞品对标分析（针对您提供的 3 家同赛道厂商）：\n\n维度一 · 数据底座\n我方覆盖 8,400 万主体、2.6 亿关系边；A 厂商约 6,000 万主体，边类型 14 类；B 厂商以采购公告为主，企业侧关系弱。数据广度我方领先约 1.4 倍。\n\n维度二 · 决策输出\nA、B 均停留在「检索 + 报表」，无证据链与置信度分级。我方每个结论携带出处与时间戳，这是 B 端采购时最容易被追问、也最难被抄走的部分。\n\n维度三 · 交付形态\n我方三种形态（公有云 / 专属云 / 私有化）共用一套 API；A 厂商无私有化能力，B 厂商私有化交付周期 4–6 个月。\n\n维度四 · 价格\nA 厂商 0.6–2 万元/年（纯查询），B 厂商 6–30 万元/年（含实施）。我方 2–12 万元/年，处在「查询工具之上一层、CRM 之下」的价值空档。\n\n风险提示：若 A 厂商在 12 个月内补齐 AI 输出能力，价格战将不可避免。建议我方以私有化与合规资产锁住中大型客户，同时用轻量版守住入门价格带。",
+      cites: ["竞品官网与投标文件 · 2026-11", "客户访谈 18 份 · 2026-10", "价格监测 · 2026-12"] },
+    { keys: ["投标", "策略", "标书"],
+      text: "投标策略建议（目标：国家电网 2027 年第一批服务类框架）：\n\n一、资格线先过\n该项目要求等保三级、近三年同类业绩 ≥ 3 个、注册资本 ≥ 1,000 万元。我方等保三级在办，是唯一硬缺口——建议以联合体方式与已持证伙伴投标，或改投不要求的省级框架。\n\n二、评分表拆解\n技术分 55：其中「数据治理方案」20 分、「AI 应用能力」15 分。后者是差异化点，建议用可运行的 Demo 现场演示替代纯文档描述。\n商务分 30：报价权重仅 12 分，价格战无意义，建议报价落在预算中位数偏下 5%。\n服务分 15：本地化驻场是加分项，可用区域交付中心背书。\n\n三、废标风险\n近 3 年有 7 家供应商因「业绩证明材料缺失签章页」废标。务必核对合同关键页、验收单、发票三件套的完整性。\n\n四、节奏\n距投标截止 23 天：第 1 周补齐联合体协议，第 2 周完成技术方案与 Demo 录制，第 3 周留 4 天做形式审查。",
+      cites: ["招标文件 · 2026-12-02", "历史中标公告 143 条", "评分办法 · 2026-12-02", "废标案例库 · 2026-11"] }
+  ];
+  var DEFAULT_REPLY = {
+    text: "已收到。作为演示环境的商务助手，我可以：\n\n1. 生成客户研判报告（含证据链与置信度）\n2. 推演行业未来两个季度的采购预算流向\n3. 做竞品对标分析\n4. 输出投标策略建议\n\n你也可以直接问「哪 100 家客户值得今天打电话」。在正式产品中，每个回答都会附带可点击回溯的数据出处与时间戳。",
+    cites: ["演示环境 · 无真实检索"]
+  };
+
+  var chatBody = $("#chatBody");
+
+  function scrollChat() { chatBody.scrollTop = chatBody.scrollHeight; }
+
+  function addCites(bubble, cites) {
+    if (!cites || !cites.length) return;
+    var d = document.createElement("div");
+    d.className = "cites";
+    cites.forEach(function (c) {
+      var s = document.createElement("span");
+      s.className = "cite";
+      s.textContent = c;
+      d.appendChild(s);
+    });
+    bubble.appendChild(d);
+    scrollChat();
+  }
+
+  function aiReply(payload) {
+    var bubble = document.createElement("div");
+    bubble.className = "msg ai";
+    bubble.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+    chatBody.appendChild(bubble);
+    scrollChat();
+    var started = false;
+    setTimeout(function () {
+      bubble.textContent = "";
+      started = true;
+      var i = 0, total = payload.text.length;
+      var timer = setInterval(function () {
+        i += 2;
+        bubble.textContent = payload.text.slice(0, i);
+        scrollChat();
+        if (i >= total) { clearInterval(timer); addCites(bubble, payload.cites); }
+      }, 12);
+    }, 650);
+  }
+
+  function sendQuery(q) {
+    q = (q || "").trim();
+    if (!q) return;
+    var me = document.createElement("div");
+    me.className = "msg me";
+    me.textContent = q;
+    chatBody.appendChild(me);
+    scrollChat();
+    var found = null;
+    for (var i = 0; i < REPLIES.length; i++) {
+      if (REPLIES[i].keys.some(function (k) { return q.indexOf(k) >= 0; })) { found = REPLIES[i]; break; }
+    }
+    setTimeout(function () { aiReply(found || DEFAULT_REPLY); }, 260);
+  }
+
+  $("#chatForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var inp = $("#chatInput");
+    sendQuery(inp.value);
+    inp.value = "";
+  });
+  $$("#prompts button").forEach(function (b) {
+    b.addEventListener("click", function () { sendQuery(b.getAttribute("data-q")); });
+  });
+  $("#exportBtn").addEventListener("click", function () { toast("演示环境：报告导出已模拟（正式版支持 PPT / Word 企业模板）"); });
+
+  (function seedChat() {
+    var b = document.createElement("div");
+    b.className = "msg ai";
+    b.textContent = "你好，我是 BizMind 商务助手。我已接入你的企业知识图谱与 8,400 万主体外部数据。\n\n你可以直接说：「生成苏州恒锐的研判报告」「行业预算流向」「竞品对标」「投标策略」。";
+    chatBody.appendChild(b);
+    var b2 = document.createElement("div");
+    b2.className = "msg ai";
+    b2.textContent = "【系统提示】当前为公开演示环境，数据为脱敏模拟样本，页面不会采集或上传任何信息。";
+    b2.style.opacity = ".75";
+    b2.style.fontSize = "12.3px";
+    chatBody.appendChild(b2);
+  })();
+
+  /* ---------------- 知识图谱 ---------------- */
+  var NODES = [
+    { id: "c", label: "苏州恒锐精密制造", x: 320, y: 196, r: 22, type: "center" },
+    { id: "s", label: "恒锐控股（股东 61%）", x: 132, y: 92, r: 14, type: "share" },
+    { id: "k", label: "宁德新能源（客户）", x: 508, y: 88, r: 14, type: "custom" },
+    { id: "v", label: "苏州精工（上游）", x: 96, y: 300, r: 13, type: "supply" },
+    { id: "p", label: "发明专利 12 项", x: 300, y: 56, r: 12, type: "patent" },
+    { id: "b", label: "国网 1.4 亿元中标", x: 546, y: 288, r: 13, type: "bid" },
+    { id: "l", label: "买卖合同纠纷 1 起", x: 182, y: 372, r: 12, type: "law" },
+    { id: "r", label: "无锡华锐（同业竞品）", x: 430, y: 372, r: 12, type: "rival" }
+  ];
+  var EDGES = [
+    ["c", "s", "股权"], ["c", "k", "供货"], ["c", "v", "采购"], ["c", "p", "持有"],
+    ["c", "b", "中标"], ["c", "l", "涉诉"], ["c", "r", "同业"], ["p", "v", "联合研发"]
+  ];
+  var TYPE_COLOR = { center: "#22d3ee", share: "#8b5cf6", custom: "#34d399", supply: "#f5b544", patent: "#60a5fa", bid: "#22d3ee", law: "#f87171", rival: "#94a3b8" };
+
+  var INFO = {
+    c: { title: "苏州恒锐精密制造有限公司", desc: "图谱中心实体 · 热度 94 · A 级付款能力", hops: [
+      ["股权穿透", "实控人王×× 通过恒锐控股持股 61%，近 3 年无股权变更。"],
+      ["上游集中度", "苏州精工占其原料采购 34%，该供应商同时为 2 家竞品供货。"],
+      ["中标记录", "近 12 个月中标 4 次，合计 3.7 亿元，国网订单占比 62%。"],
+      ["风险", "1 起已结案买卖合同纠纷，无未决诉讼、无失信被执行。"] ] },
+    s: { title: "恒锐控股", desc: "直接股东 · 持股 61%", hops: [
+      ["控制关系", "王×× 持有恒锐控股 100%，为最终受益人。"],
+      ["对外投资", "除恒锐外另控股 2 家贸易公司，均无实际经营。"],
+      ["质押情况", "无股权质押、无冻结。"] ] },
+    k: { title: "宁德新能源", desc: "核心客户 · 2025 年采购额 1.2 亿元", hops: [
+      ["供应关系", "恒锐为其精密结构件二供，份额 18%，一供为无锡华锐。", ],
+      ["信用", "账期 90 天，历史无逾期，付款评级 AAA。"],
+      ["机会", "该客户 2027 年新产线招标预计 Q2 释放，涉及 6 类结构件。"] ] },
+    v: { title: "苏州精工", desc: "上游供应商 · 采购占比 34%", hops: [
+      ["双向关系", "同时向无锡华锐供货，存在信息与产能竞争。"],
+      ["风险", "2026 年有 1 次环保处罚，金额 12 万元。"],
+      ["替代", "图谱中可替代供应商 7 家，其中 3 家已通过 IATF16949。"] ] },
+    p: { title: "发明专利 12 项", desc: "知识产权 · 近三年新增 7 项", hops: [
+      ["技术方向", "集中在精密夹装与在线检测，与产线自动化改造高度相关。"],
+      ["人才", "6 项专利的第一发明人为同一人，近 90 天新增 2 个岗位挂在该人名下。"] ] },
+    b: { title: "国网 1.4 亿元中标", desc: "招投标 · 2026-11-24 公示", hops: [
+      ["履约压力", "合同要求 2027 Q2 前交付，倒推产能缺口约 30%。"],
+      ["连带信号", "中标后 3 天内新增 2 条设备采购备案，与扩产动作一致。"] ] },
+    l: { title: "买卖合同纠纷 1 起", desc: "司法 · 已结案（2025）", hops: [
+      ["案件", "标的 86 万元，2025 年调解结案，已履行完毕。"],
+      ["影响", "不构成当期授信风险，可正常开放账期。"] ] },
+    r: { title: "无锡华锐（同业竞品）", desc: "同业竞品 · 重合客户 3 家", hops: [
+      ["竞争态势", "在宁德新能源为恒锐的一供，价格低 6%，但交付准时率低 9 个百分点。"],
+      ["弱点", "近期 2 起诉讼与股东股权冻结，是替换窗口。"],
+      ["动作建议", "以交付准时率与质量追溯作为差异化切入。"] ] }
+  };
+
+  function renderGraph() {
+    var svg = $("#graphSvg");
+    var html = "";
+    EDGES.forEach(function (e) {
+      var a = NODES.filter(function (n) { return n.id === e[0]; })[0];
+      var b = NODES.filter(function (n) { return n.id === e[1]; })[0];
+      html += '<line class="edge" data-a="' + a.id + '" data-b="' + b.id + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
+      var mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      html += '<text x="' + mx + '" y="' + (my - 4) + '" fill="#5f7091" font-size="9.5" text-anchor="middle">' + e[2] + "</text>";
+    });
+    NODES.forEach(function (n) {
+      var c = TYPE_COLOR[n.type] || "#94a3b8";
+      html += '<g class="node" data-id="' + n.id + '" tabindex="0" role="button" aria-label="' + n.label + '">' +
+        '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + n.r + '" fill="' + c + '22" stroke="' + c + '" stroke-width="1.6"/>' +
+        '<circle cx="' + n.x + '" cy="' + n.y + '" r="' + (n.r - 6) + '" fill="' + c + '"/>' +
+        '<text x="' + n.x + '" y="' + (n.y + n.r + 15) + '" text-anchor="middle">' + n.label + "</text></g>";
+    });
+    svg.innerHTML = html;
+    $$("#graphSvg .node").forEach(function (g) {
+      var pick = function () { selectNode(g.getAttribute("data-id")); };
+      g.addEventListener("click", pick);
+      g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+    selectNode("c");
+  }
+
+  function selectNode(id) {
+    var info = INFO[id];
+    if (!info) return;
+    var node = NODES.filter(function (n) { return n.id === id; })[0];
+    $("#gTitle").textContent = info.title;
+    $("#gDesc").textContent = info.desc;
+    $("#gHops").innerHTML = info.hops.map(function (h) {
+      return '<div class="hop"><b>' + h[0] + "</b> · " + h[1] + "</div>";
+    }).join("");
+    $$("#graphSvg .node circle").forEach(function (c) { c.setAttribute("stroke-width", "1.6"); });
+    $$("#graphSvg .edge").forEach(function (l) {
+      var on = l.getAttribute("data-a") === id || l.getAttribute("data-b") === id;
+      l.classList.toggle("hi", on);
+    });
+    var g = $('#graphSvg .node[data-id="' + id + '"]');
+    if (g) $$("circle", g).forEach(function (c) { c.setAttribute("stroke-width", "3"); });
+  }
+
+  /* ---------------- 动效 ---------------- */
+  function animateCounters() {
+    $$(".num").forEach(function (el) {
+      var to = parseFloat(el.getAttribute("data-to"));
+      var dec = el.getAttribute("data-dec") === "1" ? 1 : 0;
+      var start = null;
+      function step(ts) {
+        if (!start) start = ts;
+        var p = Math.min(1, (ts - start) / 1400);
+        var eased = 1 - Math.pow(1 - p, 3);
+        var v = to * eased;
+        el.textContent = dec ? v.toFixed(1) : Math.round(v).toLocaleString("en-US");
+        if (p < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  var seen = new WeakSet();
+  var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting && !seen.has(en.target)) {
+        seen.add(en.target);
+        en.target.classList.add("in");
+        if (en.target.id === "bars") {
+          $$("#bars .stack").forEach(function (s) { s.style.height = s.getAttribute("data-h") + "%"; });
+        }
+      }
+    });
+  }, { threshold: 0.12 }) : null;
+
+  if (io) {
+    $$(".reveal").forEach(function (el) { io.observe(el); });
+    var barsEl = $("#bars");
+    if (barsEl) io.observe(barsEl);
+  } else {
+    $$(".reveal").forEach(function (el) { el.classList.add("in"); });
+    $$("#bars .stack").forEach(function (s) { s.style.height = s.getAttribute("data-h") + "%"; });
+  }
+
+  /* ---------------- init ---------------- */
+  renderLeads();
+  drawProfile();
+  renderGraph();
+  animateCounters();
+  setTimeout(updateGates, 400);
+})();
+</script>
+</body>
+</html>
